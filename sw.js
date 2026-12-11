@@ -1,9 +1,9 @@
-const CACHE_NAME = 'echo-archive-v11';
+const CACHE_NAME = 'echo-archive-v12';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=12',
+  './app.js?v=12',
   './manifest.webmanifest',
   './icon.svg'
 ];
