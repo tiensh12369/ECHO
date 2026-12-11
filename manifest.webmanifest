@@ -1,0 +1,17 @@
+{
+  "name": "ECHO. — 문장 아카이브",
+  "short_name": "ECHO.",
+  "description": "감명 깊은 문장을 모으고, 캘린더에 남기고, 우연히 다시 만나는 모던 흑백 아카이브",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

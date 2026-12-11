@@ -1,0 +1,10 @@
+# Local backups
+echo-archive-*.json
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
