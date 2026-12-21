@@ -1,11 +1,14 @@
-const CACHE_NAME = 'echo-archive-v13';
+const CACHE_NAME = 'echo-archive-v14';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=13',
-  './app.js?v=13',
+  './styles.css?v=14',
+  './app.js?v=14',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg?v=14',
+  './icons/icon-180.png?v=14',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
