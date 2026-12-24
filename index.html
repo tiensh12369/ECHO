@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg?v=14" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=14" />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=14" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body>
   <div class="app-shell">
@@ -134,6 +134,7 @@
         <footer class="archive-footer">
           <span class="archive-footer-note">모든 기록은 이 브라우저에 로컬 저장됩니다.</span>
           <div class="backup-actions">
+            <button id="clear-samples-btn" class="btn-ghost btn-danger" type="button" hidden>샘플 비우기</button>
             <button id="export-btn" class="btn-ghost" type="button">JSON 내보내기</button>
             <label class="btn-ghost file-label">
               JSON 가져오기
@@ -227,6 +228,6 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./app.js?v=14"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>

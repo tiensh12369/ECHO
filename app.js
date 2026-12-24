@@ -296,6 +296,7 @@
   const wordsContentEl = document.getElementById('words-content');
   const wordsSubtitleEl = document.getElementById('words-subtitle');
   const wordsClearBtn = document.getElementById('words-clear-selection');
+  const clearSamplesBtnEl = document.getElementById('clear-samples-btn');
 
   const modalBackdropEl = document.getElementById('modal-backdrop');
   const modalTitleEl = document.getElementById('modal-title');
@@ -437,6 +438,75 @@
   // ===========================
   // RENDER: TODAY VIEW
   // ===========================
+  function loadSampleQuotes() {
+    const samples = [
+      {
+        id: `sample-${Date.now()}-1`,
+        text: '완벽하려는 마음이 시작을 가장 오래 미룬다.',
+        source: 'youtube',
+        detail: '14:22 · 샘플 문장',
+        url: '',
+        date: daysOffsetISO(-21),
+        revisits: 4,
+        lastSeenAt: Date.now() - 86400000 * 5,
+        isSample: true
+      },
+      {
+        id: `sample-${Date.now()}-2`,
+        text: 'Simplicity is the ultimate sophistication.',
+        source: 'book',
+        detail: 'p.48 · Sample',
+        url: '',
+        date: daysOffsetISO(-8),
+        revisits: 2,
+        lastSeenAt: Date.now() - 86400000 * 2,
+        isSample: true
+      },
+      {
+        id: `sample-${Date.now()}-3`,
+        text: '좋은 문장을 만났을 때 캡처만 해두면 뇌는 저장했다고 착각한다. ==가끔 우연히 다시 마주쳐야 비로소 내 생각이 된다.==',
+        source: 'youtube',
+        detail: '08:15 · 북토크 샘플',
+        url: '',
+        date: daysOffsetISO(-4),
+        revisits: 3,
+        lastSeenAt: Date.now() - 86400000,
+        isSample: true
+      },
+      {
+        id: `sample-${Date.now()}-4`,
+        text: '취향은 결국 내가 무엇을 오래 바라봤는가의 총합이다.',
+        source: 'threads',
+        detail: '@sample_note',
+        url: '',
+        date: daysOffsetISO(-2),
+        revisits: 2,
+        lastSeenAt: Date.now() - 3600000 * 5,
+        isSample: true
+      },
+      {
+        id: `sample-${Date.now()}-5`,
+        text: '무언가를 꾸준히 기록하는 사람들에게는 공통점이 하나 있다. 그들은 기록을 남에게 보여줄 결과물이 아니라 ==미래의 나에게 보내는 힌트==로 여긴다.\n\n당장은 사소해 보이는 한 줄의 메모도, 몇 달 뒤 완전히 다른 고민을 하고 있을 때 우연히 다시 읽으면 전혀 새로운 맥락으로 다가온다.',
+        source: 'book',
+        detail: 'p.142 · 샘플 에디토리얼',
+        url: '',
+        date: daysOffsetISO(0),
+        revisits: 1,
+        lastSeenAt: Date.now(),
+        isSample: true
+      }
+    ];
+    state.quotes = [...samples, ...state.quotes];
+    saveQuotes(state.quotes);
+    state.currentQuoteId = samples[0].id;
+    renderHeaderCount();
+    if (state.view === 'today') renderToday();
+    if (state.view === 'calendar') renderCalendar();
+    if (state.view === 'words') renderWords();
+    if (state.view === 'archive') renderArchive();
+    showToast('샘플 문장 5개를 불러왔습니다. 목록 탭에서 언제든 비울 수 있습니다.');
+  }
+
   function renderToday() {
     renderHeaderCount();
     const quote = state.quotes.find((q) => q.id === state.currentQuoteId);
@@ -446,11 +516,16 @@
       todayStageEl.innerHTML = `
         <div class="empty-state">
           <p>아직 기록된 문장이 없습니다.<br />감명 깊은 첫 문장을 남겨보세요.</p>
-          <button id="empty-add-btn" class="btn-primary" type="button">+ 첫 문장 기록하기</button>
+          <div class="empty-state-actions">
+            <button id="empty-add-btn" class="btn-primary" type="button">+ 첫 문장 기록하기</button>
+            <button id="empty-sample-btn" class="btn-outline" type="button">샘플로 체험해보기</button>
+          </div>
         </div>
       `;
       const btn = document.getElementById('empty-add-btn');
       if (btn) btn.addEventListener('click', () => openModal());
+      const sampleBtn = document.getElementById('empty-sample-btn');
+      if (sampleBtn) sampleBtn.addEventListener('click', loadSampleQuotes);
       return;
     }
 
@@ -1162,11 +1237,16 @@
       wordsContentEl.innerHTML = `
         <div class="empty-state">
           <p>아직 분석할 문장이 없습니다.<br />문장을 기록하면 행성 지도와 키워드 바가 여기에 나타납니다.</p>
-          <button id="words-empty-add" class="btn-primary" type="button">+ 첫 문장 기록하기</button>
+          <div class="empty-state-actions">
+            <button id="words-empty-add" class="btn-primary" type="button">+ 첫 문장 기록하기</button>
+            <button id="words-empty-sample" class="btn-outline" type="button">샘플로 체험해보기</button>
+          </div>
         </div>
       `;
       const btn = document.getElementById('words-empty-add');
       if (btn) btn.addEventListener('click', () => openModal());
+      const sampleBtn = document.getElementById('words-empty-sample');
+      if (sampleBtn) sampleBtn.addEventListener('click', loadSampleQuotes);
       return;
     }
 
@@ -1431,6 +1511,9 @@
   }
 
   function renderArchive() {
+    if (clearSamplesBtnEl) {
+      clearSamplesBtnEl.hidden = !state.quotes.some((q) => q.isSample);
+    }
     // Source filter pills
     const srcPills = [
       `<button class="pill ${state.filterSource === 'all' ? 'is-active' : ''}" data-src="all" type="button">전체 매체</button>`,
@@ -2044,6 +2127,23 @@
     state.searchQuery = archiveSearchEl.value;
     renderArchive();
   });
+
+  if (clearSamplesBtnEl) {
+    clearSamplesBtnEl.addEventListener('click', () => {
+      const before = state.quotes.length;
+      state.quotes = state.quotes.filter((q) => !q.isSample);
+      const removed = before - state.quotes.length;
+      if (removed === 0) return;
+      saveQuotes(state.quotes);
+      if (!state.quotes.some((q) => q.id === state.currentQuoteId)) {
+        const next = pickRandomQuote();
+        state.currentQuoteId = next ? next.id : null;
+      }
+      renderHeaderCount();
+      renderArchive();
+      showToast(`샘플 문장 ${removed}개를 비웠습니다.`);
+    });
+  }
 
   document.getElementById('export-btn').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(state.quotes, null, 2)], { type: 'application/json' });
