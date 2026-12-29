@@ -2145,32 +2145,90 @@
     });
   }
 
-  document.getElementById('export-btn').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(state.quotes, null, 2)], { type: 'application/json' });
+  document.getElementById('export-btn').addEventListener('click', async () => {
+    await hydrateImageCache(state.quotes);
+    const images = {};
+    state.quotes.forEach((q) => {
+      (q.imageIds || []).forEach((id) => {
+        const dataUrl = imageCache.get(id);
+        if (dataUrl) images[id] = dataUrl;
+      });
+    });
+
+    const payload = {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      quotes: state.quotes,
+      images
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `echo-archive-${formatDateISO(new Date())}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('JSON 파일로 내보냈습니다.');
+
+    const imgCount = Object.keys(images).length;
+    showToast(
+      imgCount > 0
+        ? `문장 ${state.quotes.length}개 · 사진 ${imgCount}장을 백업했습니다.`
+        : `문장 ${state.quotes.length}개를 JSON으로 내보냈습니다.`
+    );
   });
 
   document.getElementById('import-input').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
-        const imported = JSON.parse(reader.result);
-        if (!Array.isArray(imported)) throw new Error('Invalid');
+        const parsed = JSON.parse(reader.result);
+        let importedQuotes = [];
+        let importedImages = {};
+
+        if (Array.isArray(parsed)) {
+          // Legacy v1 backup (quotes array only)
+          importedQuotes = parsed;
+        } else if (parsed && Array.isArray(parsed.quotes)) {
+          // v2 backup (quotes + images)
+          importedQuotes = parsed.quotes;
+          if (parsed.images && typeof parsed.images === 'object') {
+            importedImages = parsed.images;
+          }
+        } else {
+          throw new Error('Invalid');
+        }
+
+        // Restore images into IndexedDB
+        const imageEntries = Object.entries(importedImages).filter(
+          ([id, dataUrl]) => id && typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')
+        );
+        for (const [id, dataUrl] of imageEntries) {
+          await saveImageToDb(id, dataUrl);
+        }
+
         const existingIds = new Set(state.quotes.map((q) => q.id));
-        const added = imported.filter((q) => q && q.text && !existingIds.has(q.id));
+        const added = importedQuotes.filter((q) => q && q.text && !existingIds.has(q.id));
         state.quotes = [...added, ...state.quotes];
         saveQuotes(state.quotes);
+
+        if (!state.currentQuoteId && state.quotes.length > 0) {
+          state.currentQuoteId = state.quotes[0].id;
+        }
+
         renderHeaderCount();
         renderArchive();
-        showToast(`${added.length}개의 문장을 가져왔습니다.`);
+        if (state.view === 'today') renderToday();
+        if (state.view === 'calendar') renderCalendar();
+        if (state.view === 'words') renderWords();
+
+        showToast(
+          imageEntries.length > 0
+            ? `문장 ${added.length}개 · 사진 ${imageEntries.length}장을 복원했습니다.`
+            : `문장 ${added.length}개를 가져왔습니다.`
+        );
       } catch {
         showToast('올바른 JSON 백업 파일이 아닙니다.');
       }
